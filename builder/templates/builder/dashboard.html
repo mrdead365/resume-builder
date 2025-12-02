@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Resume Builder{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h1 class="h2 fw-bold mb-2">
+                    <i class="bi bi-speedometer2 text-primary me-2"></i>My Dashboard
+                </h1>
+                <p class="text-muted mb-0">Manage your professional resumes</p>
+            </div>
+            <a href="{% url 'builder:resume_create' %}" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-plus-circle-fill me-2"></i>Create New Resume
+            </a>
+        </div>
+
+        <!-- Resumes Grid -->
+        {% if resumes %}
+            <div class="row g-4">
+                {% for resume in resumes %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm border-0 resume-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title fw-bold mb-0">{{ resume.title }}</h5>
+                                    <span class="badge bg-light text-dark">
+                                        {{ resume.get_template_display|slice:":1" }}
+                                    </span>
+                                </div>
+                                
+                                <p class="text-muted mb-2">
+                                    <i class="bi bi-person-fill text-primary me-1"></i>
+                                    <strong>{{ resume.full_name|default:"Not set" }}</strong>
+                                </p>
+                                
+                                {% if resume.professional_title %}
+                                <p class="text-muted mb-3 small">
+                                    <i class="bi bi-briefcase-fill me-1"></i>{{ resume.professional_title }}
+                                </p>
+                                {% endif %}
+                                
+                                {% if resume.ats_score %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <small class="text-muted fw-semibold">ATS Score</small>
+                                        <span class="badge bg-{% if resume.ats_score >= 70 %}success{% elif resume.ats_score >= 50 %}warning{% else %}danger{% endif %}">
+                                            {{ resume.ats_score|floatformat:0 }}%
+                                        </span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-{% if resume.ats_score >= 70 %}success{% elif resume.ats_score >= 50 %}warning{% else %}danger{% endif %}" 
+                                             style="width: {{ resume.ats_score }}%"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="d-flex align-items-center text-muted small mb-3">
+                                    <i class="bi bi-clock-history me-1"></i>
+                                    <span>Updated {{ resume.updated_at|timesince }} ago</span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top p-3">
+                                <div class="btn-group w-100" role="group">
+                                    <a href="{% url 'builder:resume_detail' resume.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a href="{% url 'builder:resume_edit' resume.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <a href="{% url 'builder:resume_pdf' resume.pk %}" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 my-5">
+                <div class="empty-state">
+                    <i class="bi bi-file-earmark-person" style="font-size: 5rem; color: #cbd5e1;"></i>
+                    <h3 class="mt-4 mb-2 text-muted">No resumes yet</h3>
+                    <p class="text-muted mb-4">Start building your professional resume today!</p>
+                    <a href="{% url 'builder:resume_create' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Create Your First Resume
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .resume-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+    
+    .resume-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    }
+    
+    .empty-state {
+        padding: 3rem;
+        background: white;
+        border-radius: 15px;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+</style>
+{% endblock %}
+

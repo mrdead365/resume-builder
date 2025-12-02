@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ resume.title }} - Resume Builder{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h1 class="h2 fw-bold mb-2">
+                    <i class="bi bi-file-earmark-person-fill text-primary me-2"></i>{{ resume.title }}
+                </h1>
+                <p class="text-muted mb-0">
+                    <span class="badge bg-light text-dark me-2">{{ resume.get_template_display }}</span>
+                    <small><i class="bi bi-clock-history me-1"></i>Updated {{ resume.updated_at|timesince }} ago</small>
+                </p>
+            </div>
+            <div class="btn-group flex-wrap" role="group">
+                <a href="{% url 'builder:resume_edit' resume.pk %}" class="btn btn-secondary">
+                    <i class="bi bi-pencil-fill me-1"></i>Edit
+                </a>
+                <a href="{% url 'builder:resume_preview' resume.pk %}" class="btn btn-info" target="_blank">
+                    <i class="bi bi-eye-fill me-1"></i>Preview
+                </a>
+                <a href="{% url 'builder:resume_pdf' resume.pk %}" class="btn btn-success">
+                    <i class="bi bi-download me-1"></i>PDF
+                </a>
+                <a href="{% url 'builder:resume_preview' resume.pk %}?print=1" class="btn btn-outline-info" target="_blank">
+                    <i class="bi bi-printer-fill me-1"></i>Print
+                </a>
+                <a href="{% url 'builder:ats_analyzer' resume.pk %}" class="btn btn-warning">
+                    <i class="bi bi-graph-up-arrow me-1"></i>ATS
+                </a>
+                <a href="{% url 'builder:resume_delete' resume.pk %}" class="btn btn-danger">
+                    <i class="bi bi-trash-fill me-1"></i>Delete
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Personal Info -->
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-person-fill me-2"></i>Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <strong>Name:</strong> {{ resume.full_name|default:"Not set" }}
+                            </div>
+                            {% if resume.professional_title %}
+                            <div class="col-md-6">
+                                <strong>Title:</strong> {{ resume.professional_title }}
+                            </div>
+                            {% endif %}
+                            <div class="col-md-6">
+                                <strong>Email:</strong> <a href="mailto:{{ resume.email }}">{{ resume.email|default:"Not set" }}</a>
+                            </div>
+                            {% if resume.phone %}
+                            <div class="col-md-6">
+                                <strong>Phone:</strong> {{ resume.phone }}
+                            </div>
+                            {% endif %}
+                            {% if resume.address %}
+                            <div class="col-12">
+                                <strong>Address:</strong> {{ resume.address|linebreaks }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if resume.linkedin or resume.github or resume.portfolio %}
+                        <div class="mt-3 pt-3 border-top">
+                            {% if resume.linkedin %}
+                            <a href="{{ resume.linkedin }}" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="bi bi-linkedin me-1"></i>LinkedIn
+                            </a>
+                            {% endif %}
+                            {% if resume.github %}
+                            <a href="{{ resume.github }}" target="_blank" class="btn btn-sm btn-outline-dark me-2">
+                                <i class="bi bi-github me-1"></i>GitHub
+                            </a>
+                            {% endif %}
+                            {% if resume.portfolio %}
+                            <a href="{{ resume.portfolio }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-globe me-1"></i>Portfolio
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                {% if resume.summary %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-text-fill me-2"></i>Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ resume.summary|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Experience -->
+                {% if resume.experiences.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-briefcase-fill me-2"></i>Experience</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for exp in resume.experiences.all %}
+                        <div class="{% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ exp.position }}</h6>
+                                    <p class="text-muted mb-0"><i class="bi bi-building me-1"></i>{{ exp.company }}</p>
+                                </div>
+                                <span class="badge bg-light text-dark">
+                                    {% if exp.start_date %}{{ exp.start_date|date:"M Y" }}{% endif %}
+                                    {% if exp.end_date %} - {{ exp.end_date|date:"M Y" }}{% elif exp.is_current %} - Present{% endif %}
+                                </span>
+                            </div>
+                            <p class="mb-0">{{ exp.description|linebreaks }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Education -->
+                {% if resume.educations.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-mortarboard-fill me-2"></i>Education</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for edu in resume.educations.all %}
+                        <div class="{% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ edu.degree }}{% if edu.field_of_study %} - {{ edu.field_of_study }}{% endif %}</h6>
+                                    <p class="text-muted mb-0"><i class="bi bi-building me-1"></i>{{ edu.institution }}</p>
+                                </div>
+                                <span class="badge bg-light text-dark">
+                                    {% if edu.start_date %}{{ edu.start_date|date:"M Y" }}{% endif %}
+                                    {% if edu.end_date %} - {{ edu.end_date|date:"M Y" }}{% elif edu.is_current %} - Present{% endif %}
+                                </span>
+                            </div>
+                            {% if edu.description %}
+                            <p class="mb-0">{{ edu.description|linebreaks }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Projects -->
+                {% if resume.projects.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-code-slash me-2"></i>Projects</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for proj in resume.projects.all %}
+                        <div class="{% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+                            <h6 class="fw-bold mb-2">
+                                {{ proj.title }}
+                                {% if proj.link %}
+                                <a href="{{ proj.link }}" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+                                    <i class="bi bi-link-45deg"></i>View
+                                </a>
+                                {% endif %}
+                            </h6>
+                            <p class="mb-2">{{ proj.description|linebreaks }}</p>
+                            {% if proj.technologies %}
+                            <p class="text-muted mb-0 small">
+                                <i class="bi bi-tools me-1"></i><strong>Technologies:</strong> {{ proj.technologies }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Skills -->
+                {% if resume.resume_skills.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bi bi-tools me-2"></i>Skills</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for rs in resume.resume_skills.all %}
+                            <span class="badge bg-primary">{{ rs.skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Certifications -->
+                {% if resume.certifications.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-award-fill me-2"></i>Certifications</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for cert in resume.certifications.all %}
+                        <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                            <h6 class="fw-bold mb-1">{{ cert.name }}</h6>
+                            {% if cert.issuer %}
+                            <p class="text-muted mb-1 small"><i class="bi bi-building me-1"></i>{{ cert.issuer }}</p>
+                            {% endif %}
+                            {% if cert.issue_date %}
+                            <p class="text-muted mb-0 small"><i class="bi bi-calendar me-1"></i>{{ cert.issue_date|date:"M Y" }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Languages -->
+                {% if resume.languages.all %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-translate me-2"></i>Languages</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for lang in resume.languages.all %}
+                        <div class="mb-2">
+                            <strong>{{ lang.name }}</strong> - 
+                            <span class="badge bg-light text-dark">{{ lang.get_proficiency_display }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ATS Score -->
+                {% if resume.ats_score %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-header bg-{% if resume.ats_score >= 70 %}success{% elif resume.ats_score >= 50 %}warning{% else %}danger{% endif %} text-white">
+                        <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>ATS Score</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <h2 class="mb-2">{{ resume.ats_score|floatformat:0 }}%</h2>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-{% if resume.ats_score >= 70 %}success{% elif resume.ats_score >= 50 %}warning{% else %}danger{% endif %}" 
+                                 style="width: {{ resume.ats_score }}%"></div>
+                        </div>
+                        <a href="{% url 'builder:ats_analyzer' resume.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-graph-up me-1"></i>Analyze Again
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

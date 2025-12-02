@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}ATS Analyzer - {{ resume.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h1 class="h2 fw-bold mb-2">
+                    <i class="bi bi-graph-up-arrow text-primary me-2"></i>ATS Analyzer
+                </h1>
+                <p class="text-muted mb-0">{{ resume.title }}</p>
+            </div>
+            <a href="{% url 'builder:resume_detail' resume.pk %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Resume
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-text-fill me-2"></i>Job Description</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="atsForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ form.job_description.id_for_label }}" class="form-label fw-semibold">
+                                    Paste the job description below
+                                </label>
+                                {{ form.job_description }}
+                                {% if form.job_description.help_text %}
+                                <small class="form-text text-muted">{{ form.job_description.help_text }}</small>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                                <i class="bi bi-search me-2"></i>Analyze Resume Compatibility
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                {% if analysis %}
+                    <!-- ATS Score -->
+                    <div class="card shadow-sm mb-4 border-0">
+                        <div class="card-header bg-{% if analysis.match_percentage >= 70 %}success{% elif analysis.match_percentage >= 50 %}warning{% else %}danger{% endif %} text-white">
+                            <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>ATS Match Score</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <h1 class="display-1 fw-bold mb-3" style="color: {% if analysis.match_percentage >= 70 %}#10b981{% elif analysis.match_percentage >= 50 %}#f59e0b{% else %}#ef4444{% endif %};">
+                                {{ analysis.match_percentage|floatformat:0 }}%
+                            </h1>
+                            <div class="progress mb-3" style="height: 35px;">
+                                <div class="progress-bar bg-{% if analysis.match_percentage >= 70 %}success{% elif analysis.match_percentage >= 50 %}warning{% else %}danger{% endif %}" 
+                                     style="width: {{ analysis.match_percentage }}%">
+                                    <strong>{{ analysis.match_percentage|floatformat:0 }}%</strong>
+                                </div>
+                            </div>
+                            <p class="text-muted mb-0">
+                                <small>
+                                    <i class="bi bi-check-circle me-1"></i>Matched {{ analysis.keyword_match_count }} out of {{ analysis.total_job_keywords }} keywords
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Matched Keywords -->
+                    <div class="card shadow-sm mb-4 border-0">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-check-circle-fill me-2"></i>Matched Keywords</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis.matched_keywords %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for keyword in analysis.matched_keywords %}
+                                        <span class="badge bg-success">{{ keyword }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">No keywords matched.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Missing Keywords -->
+                    <div class="card shadow-sm mb-4 border-0">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0"><i class="bi bi-x-circle-fill me-2"></i>Missing Keywords</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis.missing_keywords %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for keyword in analysis.missing_keywords %}
+                                        <span class="badge bg-danger">{{ keyword }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-success mb-0"><i class="bi bi-check-circle me-1"></i>All important keywords are present!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Strength Areas -->
+                    <div class="card shadow-sm mb-4 border-0">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="bi bi-star-fill me-2"></i>Strength Areas</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                {% for area in analysis.strength_areas %}
+                                    <li class="list-group-item d-flex align-items-center border-0 px-0">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <strong>{{ area }}</strong>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="bi bi-lightbulb-fill me-2"></i>Recommendations</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                {% for rec in analysis.recommendations %}
+                                    <li class="list-group-item d-flex align-items-start border-0 px-0">
+                                        <i class="bi bi-arrow-right-circle-fill text-primary me-2 mt-1"></i>
+                                        <span>{{ rec }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body text-center d-flex flex-column justify-content-center align-items-center" style="min-height: 400px;">
+                            <i class="bi bi-file-earmark-text" style="font-size: 5rem; color: #cbd5e1;"></i>
+                            <h4 class="mt-4 mb-2 text-muted">Ready to Analyze</h4>
+                            <p class="text-muted">Enter a job description to analyze your resume compatibility and get personalized recommendations.</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #atsForm textarea {
+        min-height: 300px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+

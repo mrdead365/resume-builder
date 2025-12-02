@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}{% if resume %}Edit{% else %}Create{% endif %} Resume - Resume Builder{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .preview-container {
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 1.5rem;
+    }
+    
+    .dynamic-form-section {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: #f8fafc;
+        transition: all 0.3s ease;
+    }
+    
+    .dynamic-form-section:hover {
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.1);
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .live-preview-badge {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        z-index: 1000;
+        background: #10b981;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.875rem;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="live-preview-badge">
+    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Live Preview Active
+</div>
+
+<div class="container-fluid py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2 fw-bold">
+                <i class="bi bi-file-earmark-person me-2 text-primary"></i>
+                {% if resume %}Edit Resume{% else %}Create New Resume{% endif %}
+            </h1>
+            <div>
+                {% if resume %}
+                <a href="{% url 'builder:resume_detail' resume.pk %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+                {% else %}
+                <a href="{% url 'builder:dashboard' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Cancel
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Column -->
+            <div class="col-lg-7">
+                <form method="post" id="resumeForm">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2 text-primary"></i>Basic Information</h5>
+                        </div>
+                        {% crispy resume_form %}
+                        {% if resume_form.errors %}
+                        <div class="alert alert-danger mt-3">
+                            <strong>Please fix the errors below:</strong>
+                            {{ resume_form.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-tools me-2 text-primary"></i>Skills</h5>
+                        </div>
+                        {{ skills_form.skills }}
+                        <small class="form-text text-muted">{{ skills_form.skills.help_text }}</small>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-mortarboard me-2 text-primary"></i>Education</h5>
+                        </div>
+                        <div id="education-container">
+                            {% if educations %}
+                                {% for edu in educations %}
+                                    {% include 'builder/partials/education_form.html' with index=forloop.counter0 edu=edu %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <input type="hidden" id="education-count" name="education-TOTAL_FORMS" value="{% if educations %}{{ educations|length }}{% else %}0{% endif %}">
+                        <button type="button" class="btn btn-primary" id="add-education">
+                            <i class="bi bi-plus-circle me-1"></i>Add Education
+                        </button>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-briefcase me-2 text-primary"></i>Experience</h5>
+                        </div>
+                        <div id="experience-container">
+                            {% if experiences %}
+                                {% for exp in experiences %}
+                                    {% include 'builder/partials/experience_form.html' with index=forloop.counter0 exp=exp %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <input type="hidden" id="experience-count" name="experience-TOTAL_FORMS" value="{% if experiences %}{{ experiences|length }}{% else %}0{% endif %}">
+                        <button type="button" class="btn btn-primary" id="add-experience">
+                            <i class="bi bi-plus-circle me-1"></i>Add Experience
+                        </button>
+                    </div>
+
+                    <!-- Projects -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-code-slash me-2 text-primary"></i>Projects</h5>
+                        </div>
+                        <div id="project-container">
+                            {% if projects %}
+                                {% for proj in projects %}
+                                    {% include 'builder/partials/project_form.html' with index=forloop.counter0 proj=proj %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <input type="hidden" id="project-count" name="project-TOTAL_FORMS" value="{% if projects %}{{ projects|length }}{% else %}0{% endif %}">
+                        <button type="button" class="btn btn-primary" id="add-project">
+                            <i class="bi bi-plus-circle me-1"></i>Add Project
+                        </button>
+                    </div>
+
+                    <!-- Certifications -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-award me-2 text-primary"></i>Certifications</h5>
+                        </div>
+                        <div id="certification-container">
+                            {% if certifications %}
+                                {% for cert in certifications %}
+                                    {% include 'builder/partials/certification_form.html' with index=forloop.counter0 cert=cert %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <input type="hidden" id="certification-count" name="certification-TOTAL_FORMS" value="{% if certifications %}{{ certifications|length }}{% else %}0{% endif %}">
+                        <button type="button" class="btn btn-primary" id="add-certification">
+                            <i class="bi bi-plus-circle me-1"></i>Add Certification
+                        </button>
+                    </div>
+
+                    <!-- Languages -->
+                    <div class="form-container">
+                        <div class="section-header">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-translate me-2 text-primary"></i>Languages</h5>
+                        </div>
+                        <div id="language-container">
+                            {% if languages %}
+                                {% for lang in languages %}
+                                    {% include 'builder/partials/language_form.html' with index=forloop.counter0 lang=lang %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <input type="hidden" id="language-count" name="language-TOTAL_FORMS" value="{% if languages %}{{ languages|length }}{% else %}0{% endif %}">
+                        <button type="button" class="btn btn-primary" id="add-language">
+                            <i class="bi bi-plus-circle me-1"></i>Add Language
+                        </button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-container">
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="saveResumeBtn">
+                            <i class="bi bi-save me-2"></i>Save Resume
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Live Preview Column -->
+            <div class="col-lg-5">
+                <div class="preview-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-eye me-2 text-primary"></i>Live Preview</h5>
+                        <select id="template-selector" class="form-select form-select-sm" style="width: auto;">
+                            <option value="classic" {% if resume.template == 'classic' %}selected{% endif %}>Classic</option>
+                            <option value="modern" {% if resume.template == 'modern' %}selected{% endif %}>Modern</option>
+                            <option value="professional" {% if resume.template == 'professional' %}selected{% endif %}>Professional</option>
+                        </select>
+                    </div>
+                    <div id="live-preview" class="resume-preview-content">
+                        <!-- Live preview will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/resume_form.js' %}"></script>
+<script src="{% static 'js/live_preview.js' %}"></script>
+{% endblock %}
+

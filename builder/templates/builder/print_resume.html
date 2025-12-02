@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Resume - {{ resume.title }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            body { margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            @page { size: letter; margin: 0.5in; }
+        }
+        .print-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            max-width: 300px;
+        }
+        body { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <div class="print-controls no-print">
+        <h5><i class="bi bi-printer-fill me-2"></i>Print to PDF</h5>
+        <p class="small text-muted mb-3">Use your browser's print function to save as PDF</p>
+        <button onclick="window.print()" class="btn btn-primary btn-lg w-100 mb-2">
+            <i class="bi bi-printer-fill me-1"></i>Print / Save as PDF
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary w-100">
+            <i class="bi bi-x-circle me-1"></i>Close
+        </button>
+        <hr class="my-3">
+        <div class="alert alert-info small mb-0">
+            <strong><i class="bi bi-info-circle me-1"></i>Tip:</strong><br>
+            In the print dialog:<br>
+            • Select <strong>"Save as PDF"</strong><br>
+            • Or <strong>"Microsoft Print to PDF"</strong><br>
+            • Then click <strong>Save</strong>
+        </div>
+    </div>
+    
+    {% include template_name %}
+</body>
+</html>
+

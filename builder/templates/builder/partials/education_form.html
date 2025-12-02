@@ -1,0 +1,40 @@
+<div class="dynamic-form-section education-item">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Institution *</label>
+            <input type="text" name="education-{{ index }}-institution" class="form-control" value="{{ edu.institution }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Degree</label>
+            <input type="text" name="education-{{ index }}-degree" class="form-control" value="{{ edu.degree }}">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Field of Study</label>
+            <input type="text" name="education-{{ index }}-field_of_study" class="form-control" value="{{ edu.field_of_study }}">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="education-{{ index }}-start_date" class="form-control" value="{{ edu.start_date|date:'Y-m-d' }}">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label">End Date</label>
+            <input type="date" name="education-{{ index }}-end_date" class="form-control" value="{{ edu.end_date|date:'Y-m-d' }}">
+        </div>
+    </div>
+    <div class="mb-3">
+        <div class="form-check">
+            <input type="checkbox" name="education-{{ index }}-is_current" class="form-check-input" {% if edu.is_current %}checked{% endif %}>
+            <label class="form-check-label">Currently studying</label>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="education-{{ index }}-description" class="form-control" rows="3">{{ edu.description }}</textarea>
+    </div>
+    <button type="button" class="btn btn-sm btn-danger remove-education">
+        <i class="bi bi-trash me-1"></i>Remove
+    </button>
+</div>
+

@@ -1,0 +1,24 @@
+<div class="dynamic-form-section project-item">
+    <div class="mb-3">
+        <label class="form-label">Title *</label>
+        <input type="text" name="project-{{ index }}-title" class="form-control" value="{{ proj.title }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description *</label>
+        <textarea name="project-{{ index }}-description" class="form-control" rows="3" required>{{ proj.description }}</textarea>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Link</label>
+            <input type="url" name="project-{{ index }}-link" class="form-control" value="{{ proj.link }}">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Technologies</label>
+            <input type="text" name="project-{{ index }}-technologies" class="form-control" value="{{ proj.technologies }}" placeholder="Comma-separated">
+        </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-danger remove-project">
+        <i class="bi bi-trash me-1"></i>Remove
+    </button>
+</div>
+

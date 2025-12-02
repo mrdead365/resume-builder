@@ -1,0 +1,21 @@
+<div class="dynamic-form-section language-item">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Language *</label>
+            <input type="text" name="language-{{ index }}-name" class="form-control" value="{{ lang.name }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Proficiency</label>
+            <select name="language-{{ index }}-proficiency" class="form-select">
+                <option value="native" {% if lang.proficiency == 'native' %}selected{% endif %}>Native</option>
+                <option value="fluent" {% if lang.proficiency == 'fluent' %}selected{% endif %}>Fluent</option>
+                <option value="intermediate" {% if lang.proficiency == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                <option value="basic" {% if lang.proficiency == 'basic' %}selected{% endif %}>Basic</option>
+            </select>
+        </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-danger remove-language">
+        <i class="bi bi-trash me-1"></i>Remove
+    </button>
+</div>
+

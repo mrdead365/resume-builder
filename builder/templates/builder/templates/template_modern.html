@@ -1,0 +1,343 @@
+{% extends 'builder/templates/base_resume.html' %}
+
+{% block extra_styles %}
+<style>
+    body {
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    
+    .resume-container {
+        max-width: 8.5in;
+        margin: 30px auto;
+        background: white;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    
+    .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        color: white;
+        padding: 60px 65px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="2" fill="rgba(255,255,255,0.1)"/></svg>');
+        opacity: 0.4;
+    }
+    
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header h1 {
+        font-size: 44pt;
+        margin-bottom: 16px;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .header .title {
+        font-size: 19pt;
+        opacity: 0.95;
+        margin-bottom: 28px;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+    }
+    
+    .contact-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+    
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.25);
+        padding: 12px 22px;
+        border-radius: 30px;
+        backdrop-filter: blur(10px);
+        font-weight: 600;
+        font-size: 10.5pt;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+    
+    .section {
+        margin-bottom: 40px;
+        padding: 0 65px;
+    }
+    
+    .section-title {
+        font-size: 17pt;
+        font-weight: 800;
+        color: #667eea;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 4px solid #667eea;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 80px;
+        height: 4px;
+        background: #f093fb;
+    }
+    
+    .summary {
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        padding: 32px;
+        border-radius: 16px;
+        border-left: 6px solid #667eea;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        font-size: 11.5pt;
+        line-height: 2;
+        color: #4a5568;
+        text-align: justify;
+    }
+    
+    .two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 55px;
+        padding: 0 65px 50px;
+    }
+    
+    .item {
+        margin-bottom: 30px;
+        padding-left: 30px;
+        border-left: 5px solid #e2e8f0;
+        padding-bottom: 26px;
+    }
+    
+    .item:hover {
+        border-left-color: #667eea;
+        padding-left: 35px;
+    }
+    
+    .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .item-title {
+        font-weight: 700;
+        font-size: 13.5pt;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+    
+    .item-subtitle {
+        font-size: 12pt;
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .item-date {
+        font-size: 10pt;
+        color: #a0aec0;
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        padding: 8px 18px;
+        border-radius: 25px;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .item-description {
+        margin-top: 14px;
+        color: #4a5568;
+        line-height: 1.9;
+        text-align: justify;
+        font-size: 10.5pt;
+    }
+    
+    .skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    
+    .skill-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 22px;
+        border-radius: 30px;
+        font-size: 10.5pt;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    @media print {
+        body {
+            padding: 0;
+            background: white;
+        }
+        .resume-container {
+            max-width: 100%;
+            box-shadow: none;
+            border-radius: 0;
+            margin: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block resume_content %}
+<div class="resume-container">
+    <div class="header">
+        <div class="header-content">
+            <h1>{{ resume.full_name }}</h1>
+            {% if resume.professional_title %}
+                <div class="title">{{ resume.professional_title }}</div>
+            {% endif %}
+            <div class="contact-info">
+                {% if resume.phone %}
+                <div class="contact-item">📞 {{ resume.phone }}</div>
+                {% endif %}
+                {% if resume.email %}
+                <div class="contact-item">✉️ {{ resume.email }}</div>
+                {% endif %}
+                {% if resume.linkedin %}
+                <div class="contact-item">💼 {{ resume.linkedin }}</div>
+                {% endif %}
+                {% if resume.github %}
+                <div class="contact-item">💻 {{ resume.github }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if resume.summary %}
+    <div class="section">
+        <div class="section-title">Professional Summary</div>
+        <div class="summary">{{ resume.summary|linebreaks }}</div>
+    </div>
+    {% endif %}
+
+    <div class="two-column">
+        <div>
+            {% if resume.experiences.all %}
+            <div class="section" style="padding: 0;">
+                <div class="section-title">Experience</div>
+                {% for exp in resume.experiences.all %}
+                <div class="item">
+                    <div class="item-header">
+                        <div>
+                            <div class="item-title">{{ exp.position }}</div>
+                            <div class="item-subtitle">{{ exp.company }}</div>
+                        </div>
+                        <div class="item-date">
+                            {% if exp.start_date %}{{ exp.start_date|date:"M Y" }}{% endif %}
+                            {% if exp.end_date %} - {{ exp.end_date|date:"M Y" }}{% elif exp.is_current %} - Present{% endif %}
+                        </div>
+                    </div>
+                    <div class="item-description">{{ exp.description|linebreaks }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if resume.educations.all %}
+            <div class="section" style="padding: 0;">
+                <div class="section-title">Education</div>
+                {% for edu in resume.educations.all %}
+                <div class="item">
+                    <div class="item-header">
+                        <div>
+                            <div class="item-title">{{ edu.degree }}{% if edu.field_of_study %} - {{ edu.field_of_study }}{% endif %}</div>
+                            <div class="item-subtitle">{{ edu.institution }}</div>
+                        </div>
+                        <div class="item-date">
+                            {% if edu.start_date %}{{ edu.start_date|date:"M Y" }}{% endif %}
+                            {% if edu.end_date %} - {{ edu.end_date|date:"M Y" }}{% elif edu.is_current %} - Present{% endif %}
+                        </div>
+                    </div>
+                    {% if edu.description %}
+                    <div class="item-description">{{ edu.description|linebreaks }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div>
+            {% if resume.resume_skills.all %}
+            <div class="section" style="padding: 0;">
+                <div class="section-title">Skills</div>
+                <div class="skills-list">
+                    {% for rs in resume.resume_skills.all %}
+                    <span class="skill-badge">{{ rs.skill.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if resume.projects.all %}
+            <div class="section" style="padding: 0;">
+                <div class="section-title">Projects</div>
+                {% for proj in resume.projects.all %}
+                <div class="item">
+                    <div class="item-title">{{ proj.title }}</div>
+                    {% if proj.link %}
+                    <div class="item-subtitle" style="font-size: 10.5pt;">{{ proj.link }}</div>
+                    {% endif %}
+                    <div class="item-description">{{ proj.description|linebreaks }}</div>
+                    {% if proj.technologies %}
+                    <div style="margin-top: 12px; font-size: 10pt; color: #667eea; font-weight: 600;">
+                        <strong>Tech:</strong> {{ proj.technologies }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if resume.certifications.all %}
+            <div class="section" style="padding: 0;">
+                <div class="section-title">Certifications</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    {% for cert in resume.certifications.all %}
+                    <div style="background: #f8fafc; padding: 10px 14px; border-radius: 8px; border-left: 3px solid #667eea; flex: 1 1 calc(50% - 5px); min-width: 180px;">
+                        <div style="font-weight: 600; font-size: 10pt; color: #0f172a; margin-bottom: 3px;">{{ cert.name }}</div>
+                        {% if cert.issuer %}
+                        <div style="font-size: 9pt; color: #64748b; margin-bottom: 2px;">{{ cert.issuer }}</div>
+                        {% endif %}
+                        {% if cert.issue_date %}
+                        <div style="font-size: 8.5pt; color: #94a3b8;">{{ cert.issue_date|date:"M Y" }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

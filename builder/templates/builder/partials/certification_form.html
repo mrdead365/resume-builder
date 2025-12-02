@@ -1,0 +1,34 @@
+<div class="dynamic-form-section certification-item">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Name *</label>
+            <input type="text" name="certification-{{ index }}-name" class="form-control" value="{{ cert.name }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Issuer</label>
+            <input type="text" name="certification-{{ index }}-issuer" class="form-control" value="{{ cert.issuer }}">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Issue Date</label>
+            <input type="date" name="certification-{{ index }}-issue_date" class="form-control" value="{{ cert.issue_date|date:'Y-m-d' }}">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Expiry Date</label>
+            <input type="date" name="certification-{{ index }}-expiry_date" class="form-control" value="{{ cert.expiry_date|date:'Y-m-d' }}">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Credential ID</label>
+            <input type="text" name="certification-{{ index }}-credential_id" class="form-control" value="{{ cert.credential_id }}">
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Credential URL</label>
+        <input type="url" name="certification-{{ index }}-credential_url" class="form-control" value="{{ cert.credential_url }}">
+    </div>
+    <button type="button" class="btn btn-sm btn-danger remove-certification">
+        <i class="bi bi-trash me-1"></i>Remove
+    </button>
+</div>
+
